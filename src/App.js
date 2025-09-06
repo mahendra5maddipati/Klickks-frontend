@@ -6,7 +6,7 @@ import axios from 'axios';
 
 
 axios.defaults.withCredentials = true; // crucial for cookie session
-axios.defaults.baseURL = 'http://localhost:4000';
+axios.defaults.baseURL = 'https://klickks-backend-an1e.onrender.com';
 
 
 export default function App() {
