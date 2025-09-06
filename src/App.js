@@ -1,25 +1,57 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useEffect, useState } from 'react';
+import Register from './components/Register';
+import Login from './components/Login';
+import Dashboard from './components/Dashboard';
+import axios from 'axios';
 
-function App() {
+
+axios.defaults.withCredentials = true; // crucial for cookie session
+axios.defaults.baseURL = 'http://localhost:4000';
+
+
+export default function App() {
+  const [user, setUser] = useState(null);
+  const [view, setView] = useState('login'); // 'login' | 'register' | 'dashboard'
+
+
+  useEffect(() => {
+// check session
+    axios
+      .get('/api/auth/me')
+      .then((res) => {
+        setUser(res.data.user);
+        setView('dashboard');
+      })
+      .catch(() => {
+        setUser(null);
+        setView('login');
+      });
+  }, []);
+
+
+  const handleLogout = async () => {
+    await axios.post('/api/auth/logout');
+    setUser(null);
+    setView('login');
+  };
+
+
+  if (view === 'dashboard' && user) {
+    return <Dashboard user={user} onLogout={handleLogout} />;
+  }
+
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div style={{ padding: 20 }}>
+      <h2>Auth Demo</h2>
+      <div style={{ marginBottom: 12 }}>
+        <button onClick={() => setView('login')}>Login</button>
+        <button onClick={() => setView('register')}>Register</button>
+      </div>
+
+
+      {view === 'login' && <Login onLogin={() => setView('dashboard')} setUser={setUser} />}
+      {view === 'register' && <Register onRegister={() => setView('dashboard')} setUser={setUser} />}
     </div>
   );
 }
-
-export default App;
